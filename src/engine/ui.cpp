@@ -30,13 +30,13 @@ ScrollMenu::~ScrollMenu(){
 }
 
 UnitScrollMenu::UnitScrollMenu(const Vector2 &mouse_position) : ScrollMenu(kScrollUnits, mouse_position){
-	float width = grid::inradius * 4.0;
+	float width = hexdata::inradius * 4.0;
 	for(int i = 0; i < 3; ++i) {
 		this->elements.emplace_back((Rectangle){
 			.x = 0,
-			.y = i * grid::radius / 2,
+			.y = i * hexdata::radius / 2,
 			.width  = width,
-			.height = grid::radius / 2,
+			.height = hexdata::radius / 2,
 			},
 			&grid::texture_map[grid::kMoveButton],
 			RAYWHITE
@@ -45,14 +45,14 @@ UnitScrollMenu::UnitScrollMenu(const Vector2 &mouse_position) : ScrollMenu(kScro
 
 	float height = 0.0;
 	if(elements.size() > 8){
-		height = grid::radius / 2 * 8;
+		height = hexdata::radius / 2 * 8;
 	} else {
-		height = grid::radius / 2 * elements.size();
+		height = hexdata::radius / 2 * elements.size();
 	}
 
 	std::cout << "Height: " << height << std::endl;
 	this->dimensions = {
-		.x = mouse_position.x + grid::inradius / 4,
+		.x = mouse_position.x + hexdata::inradius / 4,
 		.y = mouse_position.y,
 		.width = width,
 		.height = height,
@@ -74,7 +74,7 @@ UiSignal UnitScrollMenu::HandleScrollCollision(int collision_index){
 }
 
 OptionScrollMenu::OptionScrollMenu(const Vector2 &mouse_position, CommandParams params): ScrollMenu(ui::ScrollType::kScrollOptions, mouse_position) {
-	float width = grid::inradius;
+	float width = hexdata::inradius;
 
 	Texture2D *selected_texture;
 	Color selected_color;
@@ -92,9 +92,9 @@ OptionScrollMenu::OptionScrollMenu(const Vector2 &mouse_position, CommandParams 
 
 				this->elements.emplace_back((Rectangle){
 					.x = 0,
-					.y = i * grid::radius / 2,
-					.width = (float)grid::inradius,
-					.height = grid::radius / 2
+					.y = i * hexdata::radius / 2,
+					.width = (float)hexdata::inradius,
+					.height = hexdata::radius / 2
 					},
 					selected_texture,
 					selected_color
@@ -112,9 +112,9 @@ OptionScrollMenu::OptionScrollMenu(const Vector2 &mouse_position, CommandParams 
 
 				this->elements.emplace_back((Rectangle){
 					.x = 0,
-					.y = i * grid::radius / 2,
-					.width = (float)grid::inradius,
-					.height = grid::radius / 2
+					.y = i * hexdata::radius / 2,
+					.width = (float)hexdata::inradius,
+					.height = hexdata::radius / 2
 					},
 					selected_texture,
 					selected_color
@@ -131,9 +131,9 @@ OptionScrollMenu::OptionScrollMenu(const Vector2 &mouse_position, CommandParams 
 
 				this->elements.emplace_back((Rectangle){
 					.x = 0,
-					.y = i * grid::radius / 2,
-					.width = (float)grid::inradius,
-					.height = grid::radius / 2
+					.y = i * hexdata::radius / 2,
+					.width = (float)hexdata::inradius,
+					.height = hexdata::radius / 2
 					},
 					selected_texture,
 					selected_color
@@ -144,14 +144,14 @@ OptionScrollMenu::OptionScrollMenu(const Vector2 &mouse_position, CommandParams 
 
 	float height = 0.0;
 	if(elements.size() > 8){
-		height = grid::radius / 2 * 8;
+		height = hexdata::radius / 2 * 8;
 	} else {
-		height = grid::radius / 2 * elements.size();
+		height = hexdata::radius / 2 * elements.size();
 	}
 
 	std::cout << "Height: " << height << std::endl;
 	this->dimensions = {
-		.x = mouse_position.x + grid::inradius / 4,
+		.x = mouse_position.x + hexdata::inradius / 4,
 		.y = mouse_position.y,
 		.width = width,
 		.height = height,
@@ -175,7 +175,7 @@ UiSignal OptionScrollMenu::HandleScrollCollision(int collision_index){
 }
 
 TaskScrollMenu::TaskScrollMenu(const Vector2 &mouse_position, CommandParams params) : capture(params.task_capturing), ScrollMenu(ScrollType::kScrollTasks, mouse_position){
-	float width = grid::inradius;
+	float width = hexdata::inradius;
 
 	Texture2D *selected_texture;
 	Color selected_color;
@@ -193,9 +193,9 @@ TaskScrollMenu::TaskScrollMenu(const Vector2 &mouse_position, CommandParams para
 
 				this->elements.emplace_back((Rectangle){
 					.x = 0,
-					.y = i * grid::radius / 2,
-					.width = (float)grid::inradius,
-					.height = grid::radius / 2
+					.y = i * hexdata::radius / 2,
+					.width = (float)hexdata::inradius,
+					.height = hexdata::radius / 2
 					},
 					selected_texture,
 					selected_color
@@ -206,14 +206,14 @@ TaskScrollMenu::TaskScrollMenu(const Vector2 &mouse_position, CommandParams para
 
 	float height = 0.0;
 	if(elements.size() > 8){
-		height = grid::radius / 2 * 8;
+		height = hexdata::radius / 2 * 8;
 	} else {
-		height = grid::radius / 2 * elements.size();
+		height = hexdata::radius / 2 * elements.size();
 	}
 
 	std::cout << "Height: " << height << std::endl;
 	this->dimensions = {
-		.x = mouse_position.x + grid::inradius / 4,
+		.x = mouse_position.x + hexdata::inradius / 4,
 		.y = mouse_position.y,
 		.width = width,
 		.height = height,
@@ -359,8 +359,8 @@ UiManager::UiManager(Camera2D &camera, const engine::Game &engine): camera(camer
 		(Rectangle){
 		.x = (float)grid::ScreenWidth * 7 / 8,
 		.y = (float)grid::ScreenHeight / 5,
-		.width = (float)grid::inradius,
-		.height = (float)grid::radius / 2
+		.width = (float)hexdata::inradius,
+		.height = (float)hexdata::radius / 2
 		},
 		&grid::texture_map[grid::kEndButton], 
 		RAYWHITE
@@ -465,11 +465,11 @@ void UiManager::createUiElem(Vector2 position, ElemTypes type, CommandParams par
 			Rectangle text_pos;
 			text_pos.x = position.x;
 			text_pos.y = position.y;
-			text_pos.height = grid::radius / 2 ;
-			text_pos.width = grid::inradius * 2 ;
+			text_pos.height = hexdata::radius / 2 ;
+			text_pos.width = hexdata::inradius * 2 ;
 
 			Rectangle desired_pos = text_pos;
-			desired_pos.y = desired_pos.y - grid::radius * 2.5;	
+			desired_pos.y = desired_pos.y - hexdata::radius * 2.5;	
 
 
 			assert(params.text_content.has_value() && "Text Created With null text_content value");
@@ -572,7 +572,7 @@ void UiManager::renderUi(){
 	const auto &scrl_menu = this->scrl_menu.get();
 
 	Rectangle dest_rect = this->scrl_menu->dimensions;
-	dest_rect.height = grid::radius / 2;
+	dest_rect.height = hexdata::radius / 2;
 
 	Rectangle source_rect = {
 		.x = 0,
