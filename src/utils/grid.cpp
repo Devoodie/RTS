@@ -23,11 +23,6 @@ float radius = ScreenWidth / 24.0;
 float inradius = (hexdata::radius * std::sqrtf(3.0) / 2.0);
 
 }
-namespace texture {
-
-std::unordered_map<int, Texture2D> texture_map = std::unordered_map<int, Texture2D>();
-
-}
 
 void initGrid(const int row, const int col, std::vector<std::vector<HexSpace>> &grid_space){
 	// i is our row (y) index
@@ -307,6 +302,10 @@ void renderGrid(
 	}
 }
 
+namespace texture {
+
+std::unordered_map<int, Texture2D> texture_map = std::unordered_map<int, Texture2D>();
+
 void initAssets(){
 
 	const Texture2D hex_grass = LoadTexture("../assets/Hex_Grass_Single.png");
@@ -348,4 +347,5 @@ void initAssets(){
 	texture_map[kInfoRect] = info_rectangle;
 	texture_map[kHQ] = hq;
 	texture_map[kWarehouse] = warehouse;
+}
 }

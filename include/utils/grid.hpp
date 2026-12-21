@@ -78,6 +78,8 @@ enum textures {
 	kWarehouse,
 };
 
+void initAssets();
+
 }
 
 class Grid {
@@ -93,6 +95,5 @@ class Grid {
 
 	void renderGrid(std::vector<std::vector<HexSpace>> grid, const bool debug);
 
-	void initAssets();
 };
 #endif

@@ -26,39 +26,38 @@ int main(void){
 
 	//ASSETS
 	std::unordered_map <int, Texture2D> texture_map;
-	grid::initAssets();
+	texture::initAssets();
 
 	//init game class
-	engine::Game game(camera);
+	engine::Game game(camera, grid_height, grid_length);
 
 	//initialize gridspace
 
 	std::cout << "initialize grid" << std::endl;
-	Grid::Grid(grid_height, grid_length, game.grid_space);
 
 	//initialize players
 	int player_index = 0;
 	game.playerInit(2);
 
 	//player1 unit
-	Slot plyr1_unit = game.units.Insert(Unit(&game.grid_space[0][0], INFANTRY, 0));
+	Slot plyr1_unit = game.units.Insert(Unit(&game.grid.grid_space[0][0], INFANTRY, 0));
 	game.players[0].units.push_back(plyr1_unit);
-	game.grid_space[0][0].occupier_key = plyr1_unit;
+	game.grid.grid_space[0][0].occupier_key = plyr1_unit;
 
 	//player2 unit
-	Slot plyr2_unit = game.units.Insert(Unit(&game.grid_space[0][5], INFANTRY, 1));
+	Slot plyr2_unit = game.units.Insert(Unit(&game.grid.grid_space[0][5], INFANTRY, 1));
 	game.players[1].units.push_back(plyr2_unit);
-	game.grid_space[0][5].occupier_key = plyr2_unit;
+	game.grid.grid_space[0][5].occupier_key = plyr2_unit;
 
 	//make warehouses
-	Slot plyr1_warehouse = game.buildings.Insert(Building(&game.grid_space[1][1], FACTORY, 0));
+	Slot plyr1_warehouse = game.buildings.Insert(Building(&game.grid.grid_space[1][1], FACTORY, 0));
 	game.players[0].buildings.push_back(plyr1_warehouse);
-	game.grid_space[1][1].structure_key = plyr1_warehouse;
+	game.grid.grid_space[1][1].structure_key = plyr1_warehouse;
 
 
-	Slot plyr2_warehouse = game.buildings.Insert(Building(&game.grid_space[1][5], FACTORY, 1));
+	Slot plyr2_warehouse = game.buildings.Insert(Building(&game.grid.grid_space[1][5], FACTORY, 1));
 	game.players[1].buildings.push_back(plyr2_warehouse);
-	game.grid_space[1][5].structure_key = plyr2_warehouse;
+	game.grid.grid_space[1][5].structure_key = plyr2_warehouse;
 
 	SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
 
@@ -82,9 +81,9 @@ int main(void){
 
 		BeginMode2D(camera);
 
-		grid::renderGrid(game.grid_space, false);
-		grid::renderBuildings(game.buildings, true);
-		grid::renderUnits(game.units, true );
+		game.grid.renderGrid(game.grid.grid_space, false);
+		game.grid.renderBuildings(game.buildings, true);
+		game.grid.renderUnits(game.units, true );
 
 		EndMode2D();
 
@@ -93,7 +92,7 @@ int main(void){
 		game.ui_manager.renderUi();
 		game.ui_manager.renderText();
 		game.ui_manager.cleanUp();
-		// DrawTexturePro(texture_map[grid::kEndButton], (Rectangle){.x = 0, .y = 0, .width = (float)texture_map[grid::kEndButton].width, .height = (float)texture_map[grid::kEndButton].height}, game.ui_manager.ui_elements[0].render_rect, (Vector2){.x = 0, .y = 0}, 0, RAYWHITE);
+		// DrawTexturePro(texture_map[game.grid.kEndButton], (Rectangle){.x = 0, .y = 0, .width = (float)texture_map[grid::kEndButton].width, .height = (float)texture_map[grid::kEndButton].height}, game.ui_manager.ui_elements[0].render_rect, (Vector2){.x = 0, .y = 0}, 0, RAYWHITE);
 
 		EndDrawing();
 	}

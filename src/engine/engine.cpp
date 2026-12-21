@@ -17,7 +17,7 @@ Player::Player(Slot hq_key) : units(50), buildings(50){
 
 namespace engine {
 
-Game::Game(Camera2D &camera) : camera(camera), units(50), buildings(10), ui_manager(camera, *this){
+Game::Game(Camera2D &camera, const int grid rows, const int grid cols) : grid(rows, cols),camera(camera), units(50), buildings(10), ui_manager(camera, *this){
 	players = std::vector<Player>();
 	player_count = 2;
 	player_index = 0;

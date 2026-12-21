@@ -37,7 +37,7 @@ class Game {
 		SlotMap<Unit> units;
 		SlotMap<Building> buildings;
 
-		Grid &grid;
+		Grid grid;
 		ui::UiManager ui_manager;
 
 		Slot state_element; //this is a state related element within ui_manager there should only be one at a time
@@ -58,7 +58,7 @@ class Game {
 
 		Camera2D &camera;
 
-		Game(Grid grid, Camera2D &camera);	
+		Game(Camera2D &camera, const int rows, const int cols);	
 
 		void playerInit(int playerCount);
 		void endTurn();
