@@ -34,7 +34,7 @@ int main(void){
 	//initialize gridspace
 
 	std::cout << "initialize grid" << std::endl;
-	grid::initGrid(grid_height, grid_length, game.grid_space);
+	Grid::Grid(grid_height, grid_length, game.grid_space);
 
 	//initialize players
 	int player_index = 0;

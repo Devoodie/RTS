@@ -37,7 +37,7 @@ class Game {
 		SlotMap<Unit> units;
 		SlotMap<Building> buildings;
 
-		std::vector<std::vector<HexSpace>> grid_space;
+		Grid &grid;
 		ui::UiManager ui_manager;
 
 		Slot state_element; //this is a state related element within ui_manager there should only be one at a time
@@ -57,6 +57,8 @@ class Game {
 		Vector2 MousePosition;
 
 		Camera2D &camera;
+
+		Game(Grid grid, Camera2D &camera);	
 
 		void playerInit(int playerCount);
 		void endTurn();
@@ -118,7 +120,6 @@ class Game {
 		//main game loop
 		void versus();
 
-		Game(Camera2D &camera);	
 };
 }
 

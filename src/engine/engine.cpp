@@ -21,7 +21,7 @@ Game::Game(Camera2D &camera) : camera(camera), units(50), buildings(10), ui_mana
 	players = std::vector<Player>();
 	player_count = 2;
 	player_index = 0;
-	grid_space = std::vector<std::vector<HexSpace>>(8, std::vector<HexSpace>(8));
+	grid.grid_space = std::vector<std::vector<HexSpace>>(8, std::vector<HexSpace>(8));
 	state = IDLE;
 }
 
@@ -35,7 +35,7 @@ void Game::playerInit(int playerCount){
 	int row = 7;
 	int iter = 0;
 	while(players.size() < playerCount) {
-		HexSpace *hex = &this->grid_space[0][players.size() * row];
+		HexSpace *hex = &this->grid.grid_space[0][players.size() * row];
 		Building hq(hex, HQ, this->players.size());
 		
 		Slot hq_key = this->buildings.Insert(hq);
@@ -471,9 +471,9 @@ void Game::handleCollision(HexSpace *collided_hex, Vector2 mouse_point){
 //aidan optimize search (I THINK BINARY SEARCH WILL SHINE HERE)
 bool Game::collisionCheck(){
 	Vector2 mouse_point = GetScreenToWorld2D(GetMousePosition(), this->camera);
-	for(int i = 0; i < grid_space.size(); ++i){
-		for(int j = 0; j < grid_space[i].size(); ++j){
-			HexSpace *CurrentHex = &grid_space[i][j];
+	for(int i = 0; i < grid.grid_space.size(); ++i){
+		for(int j = 0; j < grid.grid_space[i].size(); ++j){
+			HexSpace *CurrentHex = &grid.grid_space[i][j];
 
 			//Hexagon Hover (NO HOVER)
 			if(CheckCollisionPointPoly(mouse_point, CurrentHex->vertices, 6) and IsMouseButtonReleased(0)) {

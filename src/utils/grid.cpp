@@ -5,6 +5,8 @@
 #include <engine/entities.hpp>
 #include <raylib.h>
 
+using namespace texture; 
+
 HexSpace::HexSpace (){
 	x_position = 0;
 	y_position = 0;
@@ -15,31 +17,37 @@ HexSpace::HexSpace (){
 
 Font default_font = {0};
 
-namespace grid {
+namespace hexdata{
 
 float radius = ScreenWidth / 24.0;
-float inradius = (radius * std::sqrtf(3.0) / 2.0);
+float inradius = (hexdata::radius * std::sqrtf(3.0) / 2.0);
+
+}
+namespace texture {
+
 std::unordered_map<int, Texture2D> texture_map = std::unordered_map<int, Texture2D>();
+
+}
 
 void initGrid(const int row, const int col, std::vector<std::vector<HexSpace>> &grid_space){
 	// i is our row (y) index
 	// j is our column (x) index
 	
 	//hexagon math
-	// radius = ScreenWidth / 24.0;
-	// inradius = (radius * std::sqrtf(3.0)) / 2.0;
+	// hexdata::radius = ScreenWidth / 24.0;
+	// hexdata::inradius = (hexdata::radius * std::sqrtf(3.0)) / 2.0;
 
 	// decide whether positional values should be normalized or not
-	float x = inradius;
-	float y = radius * 2;
+	float x = hexdata::inradius;
+	float y = hexdata::radius * 2;
 	
 
 	for(int i = 0; i < row; ++i){
 
 		if (i % 2 == 0) {
-			x = inradius * 2;
+			x = hexdata::inradius * 2;
 		} else {
-			x = inradius * 3;
+			x = hexdata::inradius * 3;
 		}
 
 		for(int j = 0; j < col; j++){
@@ -73,8 +81,8 @@ void initGrid(const int row, const int col, std::vector<std::vector<HexSpace>> &
 			CurrentHex->indices.x = j;
 			CurrentHex->indices.y = i;
 
-			float x_offset = (sqrt(3) / 2) * radius;
-			float y_offset = radius / 2;
+			float x_offset = (sqrt(3) / 2) * hexdata::radius;
+			float y_offset = hexdata::radius / 2;
 
 			CurrentHex->vertices[0] = { 
 				.x = CurrentHex->x_position + x_offset, 
@@ -83,7 +91,7 @@ void initGrid(const int row, const int col, std::vector<std::vector<HexSpace>> &
 
 			CurrentHex->vertices[1] = { 
 				.x = CurrentHex->x_position,
-				.y = CurrentHex->y_position -(radius),
+				.y = CurrentHex->y_position -(hexdata::radius),
 			};
 
 			CurrentHex->vertices[2] = { 
@@ -98,7 +106,7 @@ void initGrid(const int row, const int col, std::vector<std::vector<HexSpace>> &
 
 			CurrentHex->vertices[4] = { 
 				.x = CurrentHex->x_position,
-				.y = CurrentHex->y_position + radius,
+				.y = CurrentHex->y_position + hexdata::radius,
 			};
 
 			CurrentHex->vertices[5] = { 
@@ -106,16 +114,16 @@ void initGrid(const int row, const int col, std::vector<std::vector<HexSpace>> &
 				.y = CurrentHex->y_position + y_offset,
 			};
 	
-			x += inradius * 2.0;
+			x += hexdata::inradius * 2.0;
 		}
-		y += (int) (radius * 3) / 2.0;
+		y += (int) (hexdata::radius * 3) / 2.0;
 	}
 }
 
 //iterate over building values in slotmap
 void renderBuildings(const SlotMap<Building> &buildings, const bool debug){
-	const float draw_width = inradius;
-	const float draw_height = radius;
+	const float draw_width = hexdata::inradius;
+	const float draw_height = hexdata::radius;
 
 	const Texture2D hq_texture = texture_map[kHQ];
 	const Texture2D warehouse = texture_map[kWarehouse];
@@ -136,8 +144,8 @@ void renderBuildings(const SlotMap<Building> &buildings, const bool debug){
 
 	Texture2D current_texture;
 	for(Building structure: buildings.values){
-		building_rectangle.x = structure.hex->x_position - inradius / 2;
-		building_rectangle.y = structure.hex->y_position - radius / 2;
+		building_rectangle.x = structure.hex->x_position - hexdata::inradius / 2;
+		building_rectangle.y = structure.hex->y_position - hexdata::radius / 2;
 
 		if(structure.type == FACTORY){
 			current_texture = warehouse;
@@ -167,8 +175,8 @@ void renderBuildings(const SlotMap<Building> &buildings, const bool debug){
 //add visibility rules
 //iterator over unit values in slotmap
 void renderUnits(const SlotMap<Unit> &units, bool debug){
-	const float draw_width = inradius * 2;
-	const float draw_height = radius * 2;
+	const float draw_width = hexdata::inradius * 2;
+	const float draw_height = hexdata::radius * 2;
 
 	const Texture2D solider_texture = texture_map[kDarkSolider]; 
 
@@ -222,8 +230,8 @@ void renderGrid(
 		const bool debug
 		){
 
-	const float draw_width = inradius * 2;
-	const float draw_height = radius * 2;
+	const float draw_width = hexdata::inradius * 2;
+	const float draw_height = hexdata::radius * 2;
 
 	Rectangle hexagon_rectangle = {
 		.x = 0,
@@ -264,16 +272,16 @@ void renderGrid(
 			source_rectangle.height = float(texture_map[kGrassHex].height);
 
 			const HexSpace *CurrentHex = &grid_space[i][j];
-			hexagon_rectangle.x = CurrentHex->x_position - inradius; 
-			hexagon_rectangle.y = CurrentHex->y_position - radius - y_offset; 
+			hexagon_rectangle.x = CurrentHex->x_position - hexdata::inradius; 
+			hexagon_rectangle.y = CurrentHex->y_position - hexdata::radius - y_offset; 
 
 			DrawTexturePro(texture_map[kGrassHex], source_rectangle , hexagon_rectangle, hex_pos, 0, RAYWHITE);
 
 			//draw border
 			if(j == 0 or j == grid_space[i].size() - 1 or i == grid_space.size() - 1){
 
-				border_rectangle.x = hexagon_rectangle.x + inradius - (std::sqrt(3) / 2)  * radius;
-				border_rectangle.y = hexagon_rectangle.y + radius + radius / 2;
+				border_rectangle.x = hexagon_rectangle.x + hexdata::inradius - (std::sqrt(3) / 2)  * hexdata::radius;
+				border_rectangle.y = hexagon_rectangle.y + hexdata::radius + hexdata::radius / 2;
 
 				source_rectangle.width = float(texture_map[kGrassBorder].width);
 				source_rectangle.height = float(texture_map[kGrassBorder].height);
@@ -321,24 +329,23 @@ void initAssets(){
 
 	default_font = LoadFont("../assets/Badloc_ICG.ttf");
 
-	texture_map[grid::kGrassHex] = hex_grass;
-	texture_map[grid::kGrassBorder] = grass_border;
-	texture_map[grid::kDarkSolider] = dark_solider;
+	texture_map[kGrassHex] = hex_grass;
+	texture_map[kGrassBorder] = grass_border;
+	texture_map[kDarkSolider] = dark_solider;
 
-	texture_map[grid::kFireButton] = fire_button;
-	texture_map[grid::kFireButtonUnusable] = fire_unusable;
+	texture_map[kFireButton] = fire_button;
+	texture_map[kFireButtonUnusable] = fire_unusable;
 
-	texture_map[grid::kMoveButton] = move_button;
-	texture_map[grid::kMoveButtonUnusable] = move_unusable;
+	texture_map[kMoveButton] = move_button;
+	texture_map[kMoveButtonUnusable] = move_unusable;
 
-	texture_map[grid::kCaptureButtonUnusable] = move_unusable;
+	texture_map[kCaptureButtonUnusable] = move_unusable;
 
-	texture_map[grid::kCaptureButton] = cap_button;
-	texture_map[grid::kCaptureButtonUnusable] = cap_unusable;
+	texture_map[kCaptureButton] = cap_button;
+	texture_map[kCaptureButtonUnusable] = cap_unusable;
 
-	texture_map[grid::kEndButton] = end_button;
-	texture_map[grid::kInfoRect] = info_rectangle;
-	texture_map[grid::kHQ] = hq;
-	texture_map[grid::kWarehouse] = warehouse;
-}
+	texture_map[kEndButton] = end_button;
+	texture_map[kInfoRect] = info_rectangle;
+	texture_map[kHQ] = hq;
+	texture_map[kWarehouse] = warehouse;
 }

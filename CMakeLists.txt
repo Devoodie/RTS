@@ -23,6 +23,10 @@ TARGET_INCLUDE_DIRECTORIES(main PRIVATE "./include")
 ADD_LIBRARY(grid STATIC "src/utils/grid.cpp")
 TARGET_INCLUDE_DIRECTORIES(grid PRIVATE "./include")
 
+#Pathing Library
+ADD_LIBRARY(pathing STATIC "src/utils/pathing.cpp")
+TARGET_INCLUDE_DIRECTORIES(pathing PRIVATE "./include")
+
 # Slot Map/ Other Data Structures (MAY CHANGE DEPENDING ON IF WE NEED MORE)
 ADD_LIBRARY(slotmap STATIC "src/engine/ui.cpp")
 TARGET_INCLUDE_DIRECTORIES(slotmap PRIVATE "./include")

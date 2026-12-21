@@ -13,7 +13,7 @@ extern "C" {
 
 class Unit;
 class Building;
-//MAJOR ISSUE ALL HEX'S WILL HAVE INVALID OCCUPIER POINTERS WHEN THE UNIT VECTOR REALLOCATES CHANGE TO INDEXING
+
 class HexSpace {	
 	public:
 		HexSpace *neighbors[6] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
@@ -38,7 +38,6 @@ class HexSpace {
 
 extern Font default_font;
 
-namespace grid {
 
 enum cardinals {
 	NORTH_EAST = 0,
@@ -52,8 +51,15 @@ enum cardinals {
 constexpr int ScreenWidth = 1920;  
 constexpr int ScreenHeight = 1080;
 
+namespace hexdata{
+
 extern float radius; 
 extern float inradius; 
+
+}
+
+namespace texture{
+
 extern std::unordered_map<int, Texture2D> texture_map;
 
 enum textures {
@@ -72,15 +78,21 @@ enum textures {
 	kWarehouse,
 };
 
-void initGrid(const int row, const int col, std::vector<std::vector<HexSpace>> &grid);
-
-void renderBuildings(const SlotMap<Building> &buildings, const bool debug);
-
-void renderUnits(const SlotMap<Unit> &units, const bool debug);
-
-void renderGrid(std::vector<std::vector<HexSpace>> grid, const bool debug);
-
-void initAssets();
-
 }
+
+class Grid {
+	public:
+
+	std::vector<std::vector<HexSpace>> grid_space;
+
+	Grid(const int row, const int col, std::vector<std::vector<HexSpace>> &grid);
+
+	void renderBuildings(const SlotMap<Building> &buildings, const bool debug);
+
+	void renderUnits(const SlotMap<Unit> &units, const bool debug);
+
+	void renderGrid(std::vector<std::vector<HexSpace>> grid, const bool debug);
+
+	void initAssets();
+};
 #endif

@@ -165,6 +165,7 @@ class UiManager {
 		void renderUi();
 		void renderText();
 
+		//cleans up transformations that are finished
 		void cleanUp();
 };
 }
