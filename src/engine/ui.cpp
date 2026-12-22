@@ -38,7 +38,7 @@ UnitScrollMenu::UnitScrollMenu(const Vector2 &mouse_position) : ScrollMenu(kScro
 			.width  = width,
 			.height = hexdata::radius / 2,
 			},
-			&grid::texture_map[grid::kMoveButton],
+			&texture::texture_map[texture::kMoveButton],
 			RAYWHITE
 			);
 	}
@@ -83,10 +83,10 @@ OptionScrollMenu::OptionScrollMenu(const Vector2 &mouse_position, CommandParams 
 		switch(i){
 			case 0:
 				if(params.option_movable){
-					selected_texture = &grid::texture_map[grid::kMoveButton];
+					selected_texture = &texture::texture_map[texture::kMoveButton];
 					selected_color = RAYWHITE;
 				} else {
-					selected_texture = &grid::texture_map[grid::kMoveButtonUnusable];
+					selected_texture = &texture::texture_map[texture::kMoveButtonUnusable];
 					selected_color = GRAY;
 				}
 
@@ -102,11 +102,11 @@ OptionScrollMenu::OptionScrollMenu(const Vector2 &mouse_position, CommandParams 
 				break;
 			case 1:
 				if(params.option_fireable) {
-					selected_texture = &grid::texture_map[grid::kFireButton];
+					selected_texture = &texture::texture_map[texture::kFireButton];
 					selected_color = RAYWHITE;
 				
 				} else {
-					selected_texture = &grid::texture_map[grid::kFireButtonUnusable];
+					selected_texture = &texture::texture_map[texture::kFireButtonUnusable];
 					selected_color = GRAY;
 				 }
 
@@ -122,10 +122,10 @@ OptionScrollMenu::OptionScrollMenu(const Vector2 &mouse_position, CommandParams 
 				break;
 			case 2:
 				if(params.option_capturable){
-					selected_texture = &grid::texture_map[grid::kCaptureButton];
+					selected_texture = &texture::texture_map[texture::kCaptureButton];
 					selected_color = RAYWHITE;
 				} else {
-					selected_texture = &grid::texture_map[grid::kCaptureButtonUnusable];
+					selected_texture = &texture::texture_map[texture::kCaptureButtonUnusable];
 					selected_color = GRAY;
 				}
 
@@ -184,10 +184,10 @@ TaskScrollMenu::TaskScrollMenu(const Vector2 &mouse_position, CommandParams para
 		switch(i){
 			case 0 :
 				if(params.task_capturing){
-					selected_texture = &grid::texture_map[grid::kCaptureButton];
+					selected_texture = &texture::texture_map[texture::kCaptureButton];
 					selected_color = RAYWHITE;
 				} else {
-					selected_texture = &grid::texture_map[grid::kCaptureButtonUnusable];
+					selected_texture = &texture::texture_map[texture::kCaptureButtonUnusable];
 					selected_color = GRAY;
 				}
 
@@ -232,11 +232,11 @@ UiSignal TaskScrollMenu::HandleScrollCollision(int collision_index){
 
 InfoPanel::InfoPanel(){
 	this->render_rect = (Rectangle){
-//		.x = float((grid::ScreenWidth * 3) / 4.0 ),
-		.x = float(grid::ScreenWidth + 1),
+//		.x = float((texture::ScreenWidth * 3) / 4.0 ),
+		.x = float(ScreenWidth + 1),
 		.y = 0,
-		.width = float(grid::ScreenWidth / 4.0),
-		.height = float(grid::ScreenHeight),
+		.width = float(ScreenWidth / 4.0),
+		.height = float(ScreenHeight),
 	};
 
 	//size of an element in the info panel
@@ -252,7 +252,7 @@ InfoPanel::InfoPanel(){
 	block.y = block.height * 2;
 	this->elements.emplace_back(
 			block,
-			&grid::texture_map[grid::kGrassHex] //placholder
+			&texture::texture_map[texture::kGrassHex] //placholder
 			);
 
 	block.x = block.width;
@@ -289,7 +289,7 @@ InfoPanel::InfoPanel(){
 
 void InfoPanel::renderElements(const engine::Game &engine_instance){
 	//prob switch on info panel information
-	Texture2D &info_texture = grid::texture_map[grid::kInfoRect];
+	Texture2D &info_texture = texture::texture_map[texture::kInfoRect];
 
 	Rectangle texture_rect = {
 	     .x = 0,
@@ -303,7 +303,7 @@ void InfoPanel::renderElements(const engine::Game &engine_instance){
 		case engine::UNIT_INFO:
 		case engine::HEX_INFO: {
 			//draw the hex in the middle
-			const Texture2D &hex_texture = (engine_instance.state == engine::HEX_INFO) ? grid::texture_map[grid::kGrassHex] : grid::texture_map[grid::kDarkSolider];  //Change this to select the hex based on the type
+			const Texture2D &hex_texture = (engine_instance.state == engine::HEX_INFO) ? texture::texture_map[texture::kGrassHex] : texture::texture_map[texture::kDarkSolider];  //Change this to select the hex based on the type
 			Rectangle adjusted_position = this->elements[0].render_rect;
 			adjusted_position.x = this->render_rect.x + this->elements[0].render_rect.x;
 			adjusted_position.y = this->render_rect.y + this->elements[0].render_rect.y;
@@ -357,12 +357,12 @@ UiManager::UiManager(Camera2D &camera, const engine::Game &engine): camera(camer
 	//endturn button
 	this->ui_elements.emplace_back(
 		(Rectangle){
-		.x = (float)grid::ScreenWidth * 7 / 8,
-		.y = (float)grid::ScreenHeight / 5,
+		.x = (float)ScreenWidth * 7 / 8,
+		.y = (float)ScreenHeight / 5,
 		.width = (float)hexdata::inradius,
 		.height = (float)hexdata::radius / 2
 		},
-		&grid::texture_map[grid::kEndButton], 
+		&texture::texture_map[texture::kEndButton], 
 		RAYWHITE
 		);
 }
@@ -430,11 +430,11 @@ void UiManager::createUiElem(Vector2 position, ElemTypes type, CommandParams par
 		case ui::ElemTypes::kUnitInfo:
 		case ElemTypes::kHexInfo: {
 			Rectangle info_desired_pos = this->info.render_rect;
-			info_desired_pos.x = float((grid::ScreenWidth * 3) / 4.0 );
+			info_desired_pos.x = float((ScreenWidth * 3) / 4.0 );
 
 			Element &end_turn = this->ui_elements[0];
 			Rectangle end_desired_pos = end_turn.render_rect;
-			end_desired_pos.x = info_desired_pos.x - (grid::ScreenWidth - grid::ScreenWidth * 7.0 / 8.0);
+			end_desired_pos.x = info_desired_pos.x - (ScreenWidth - ScreenWidth * 7.0 / 8.0);
 
 			if(this->info.transformation.has_value()) this->transformations.erase(this->info.transformation.value());
 
@@ -490,7 +490,7 @@ void UiManager::hideElements(){
 	this->scrl_menu->dimensions.x = 65535;
 
 	Rectangle info_desired_pos = this->info.render_rect;
-	info_desired_pos.x = (float)grid::ScreenWidth + 1.0;
+	info_desired_pos.x = (float)ScreenWidth + 1.0;
 
 	if(this->info.transformation.has_value()) this->transformations.erase(this->info.transformation.value()); 
 	Slot transf_key = this->transformations.Insert(Transformation(&this->info.render_rect, info_desired_pos, 1500));
@@ -502,7 +502,7 @@ void UiManager::hideElements(){
 	if(end_turn.transformation.has_value()) this->transformations.erase(end_turn.transformation.value());
 
 	Rectangle end_desired_pos = end_turn.render_rect;
-	end_desired_pos.x = (float) grid::ScreenWidth * 7 / 8;
+	end_desired_pos.x = (float) ScreenWidth * 7 / 8;
 	transf_key = this->transformations.Insert(Transformation(&end_turn.render_rect, end_desired_pos, 1500));
 	end_turn.transformation = transf_key;
 	this->transformations[transf_key]->self_key = transf_key;
@@ -552,7 +552,7 @@ void UiManager::renderUi(){
 	for(int i = 0; const Element &elem : this->ui_elements){
 		switch(i){
 			case 0: 
-				selected_texture = grid::texture_map[grid::kEndButton];
+				selected_texture = texture::texture_map[texture::kEndButton];
 				texture_rect.width = selected_texture.width;
 				texture_rect.height = selected_texture.height;
 				// std::cout << "Texture Width: " << elem.render_rect.width << ", Texture Height: " << elem.render_rect.height << std::endl;

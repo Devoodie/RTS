@@ -17,14 +17,14 @@ HexSpace::HexSpace (){
 
 Font default_font = {0};
 
-namespace hexdata{
+namespace hexdata {
 
 float radius = ScreenWidth / 24.0;
 float inradius = (hexdata::radius * std::sqrtf(3.0) / 2.0);
 
 }
 
-void initGrid(const int row, const int col, std::vector<std::vector<HexSpace>> &grid_space){
+Grid::Grid(const int row, const int col) : grid_space(){ // std::vector<std::vector<HexSpace>> 
 	// i is our row (y) index
 	// j is our column (x) index
 	
@@ -116,7 +116,7 @@ void initGrid(const int row, const int col, std::vector<std::vector<HexSpace>> &
 }
 
 //iterate over building values in slotmap
-void renderBuildings(const SlotMap<Building> &buildings, const bool debug){
+void Grid::renderBuildings(const SlotMap<Building> &buildings, const bool debug){
 	const float draw_width = hexdata::inradius;
 	const float draw_height = hexdata::radius;
 
@@ -169,7 +169,7 @@ void renderBuildings(const SlotMap<Building> &buildings, const bool debug){
 
 //add visibility rules
 //iterator over unit values in slotmap
-void renderUnits(const SlotMap<Unit> &units, bool debug){
+void Grid::renderUnits(const SlotMap<Unit> &units, bool debug){
 	const float draw_width = hexdata::inradius * 2;
 	const float draw_height = hexdata::radius * 2;
 
@@ -220,7 +220,7 @@ void renderUnits(const SlotMap<Unit> &units, bool debug){
 	}
 };
 
-void renderGrid(
+void Grid::renderGrid(
 		std::vector<std::vector<HexSpace>> grid_space, 
 		const bool debug
 		){

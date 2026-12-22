@@ -1,5 +1,4 @@
-#include "utils/astar.hpp"
-#include "utils/grid.hpp"
+#include <utils/pathing.hpp>
 
 #include <algorithm>
 #include <cmath>

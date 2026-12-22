@@ -87,7 +87,7 @@ class Grid {
 
 	std::vector<std::vector<HexSpace>> grid_space;
 
-	Grid(const int row, const int col, std::vector<std::vector<HexSpace>> &grid);
+	Grid(const int row, const int col);
 
 	void renderBuildings(const SlotMap<Building> &buildings, const bool debug);
 

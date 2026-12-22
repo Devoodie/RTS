@@ -17,11 +17,10 @@ Player::Player(Slot hq_key) : units(50), buildings(50){
 
 namespace engine {
 
-Game::Game(Camera2D &camera, const int grid rows, const int grid cols) : grid(rows, cols),camera(camera), units(50), buildings(10), ui_manager(camera, *this){
+Game::Game(Camera2D &camera, const int rows, const int cols) : grid(rows, cols),camera(camera), units(50), buildings(10), ui_manager(camera, *this){
 	players = std::vector<Player>();
 	player_count = 2;
 	player_index = 0;
-	grid.grid_space = std::vector<std::vector<HexSpace>>(8, std::vector<HexSpace>(8));
 	state = IDLE;
 }
 
@@ -351,7 +350,7 @@ void Game::unitTransition(inputAlphabet input, void *selection){
 
 				//WORKHRE
 				this->MousePosition = {
-					.x = selected_unit2->position.x + grid::inradius * 3 / 4,
+					.x = selected_unit2->position.x + hexdata::inradius * 3 / 4,
 					.y = selected_unit2->position.y,
 				}; //unit position is already world 
 
@@ -543,8 +542,8 @@ void Game::handleSignal(ui::UiSignal signal){
 			params.text_content = TextFormat("-%.2f HP", dmg_taken);
 
 			Vector2 text_position = {
-				.x = this->selected_unit2->position.x - grid::inradius / 2,
-				.y = this->selected_unit2->position.y -	grid::radius
+				.x = this->selected_unit2->position.x - hexdata::inradius / 2,
+				.y = this->selected_unit2->position.y -	hexdata::radius
 			};
 
 			this->ui_manager.createUiElem(text_position,ui::ElemTypes::kFiringText, params);
@@ -644,8 +643,8 @@ void Game::Move(){ // this needs some refactoring
 	Unit *unit_ptr = this->selected_unit;
 
 	Vector2 destRect = {
-		.x = unit_ptr->position.x - grid::inradius / 2,
-		.y = unit_ptr->position.y - grid::radius / 2,
+		.x = unit_ptr->position.x - hexdata::inradius / 2,
+		.y = unit_ptr->position.y - hexdata::radius / 2,
 	};
 
 	if(destRect.x != unit_ptr->render_rect.x or destRect.y != unit_ptr->render_rect.y){

@@ -9,10 +9,10 @@ Unit::Unit(HexSpace *hex, UnitType type, int player_index) : current_hex(hex), t
 
 	//add half of the width and height to the x and y (respectively)
 	render_rect = {
-		.x = hex->x_position - grid::inradius / 2,
-		.y = hex->y_position - grid::radius / 2,
-		.width = grid::inradius,
-		.height = grid::radius,
+		.x = hex->x_position - hexdata::inradius / 2,
+		.y = hex->y_position - hexdata::radius / 2,
+		.width = hexdata::inradius,
+		.height = hexdata::radius,
 	};
 
 	switch(type) {
@@ -37,10 +37,10 @@ Building::Building(HexSpace *hex, BuildingType type, int player_index) : hex(hex
 	hp = 100;
 
 	render_rect = {
-		.x = hex->x_position - grid::inradius / 2,
-		.y = hex->y_position - grid::radius / 2,
-		.width = grid::inradius,
-		.height = grid::radius,
+		.x = hex->x_position - hexdata::inradius / 2,
+		.y = hex->y_position - hexdata::radius / 2,
+		.width = hexdata::inradius,
+		.height = hexdata::radius,
 	};
 }
 

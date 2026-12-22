@@ -31,10 +31,6 @@ int main(void){
 	//init game class
 	engine::Game game(camera, grid_height, grid_length);
 
-	//initialize gridspace
-
-	std::cout << "initialize grid" << std::endl;
-
 	//initialize players
 	int player_index = 0;
 	game.playerInit(2);

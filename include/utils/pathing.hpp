@@ -2,9 +2,9 @@
 #define RTS_ASTAR_HPP
 
 #include <vector>
+#include <utils/grid.hpp>
 
 namespace grid {
-    class HexSpace;
 
     struct Node {
         const HexSpace &space;
