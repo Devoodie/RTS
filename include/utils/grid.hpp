@@ -95,5 +95,6 @@ class Grid {
 
 	void renderGrid(std::vector<std::vector<HexSpace>> grid, const bool debug);
 
+	std::vector<const HexSpace *> astar( const HexSpace &source, const HexSpace &destination);
 };
 #endif

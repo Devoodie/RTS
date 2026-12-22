@@ -30,7 +30,7 @@ namespace grid {
 		return path;
 	}
 
-	std::vector<const HexSpace *> AStar::astar(
+	std::vector<const HexSpace *> Grid::Astar(
 		const HexSpace &source,
 		const HexSpace &destination,
 		const std::vector<std::vector<HexSpace>> &grid)
