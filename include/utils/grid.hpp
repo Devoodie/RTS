@@ -94,19 +94,19 @@ class Grid {
 	struct Node {
 		HexSpace const* parent = nullptr;
 		HexSpace* hex; 
-		uint16_t total_cost = 0; 
-		uint16_t tentative_cost = 0;
+		uint16_t tentative_cost = 65535; 
+		uint16_t f_cost = 0;
 		bool visited = false;
 	};	
 
 	struct CompareNodePtr{
 		bool operator()(const Node* lhs, const Node *rhs){
-			return lhs->total_cost < rhs->total_cost;
+			return lhs->f_cost < rhs->f_cost;
 		};
 	};
 
 	//min heap returns lowest cost Node 
-	std::priority_queue<Node*, std::vector<Node*>, CompareNodePtr> open_list; 
+	std::vector<Node*> open_list; 
 
 	//quick Node lookups
 	std::unordered_map<const HexSpace*, Node> astar_nodes;

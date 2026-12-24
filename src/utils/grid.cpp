@@ -56,18 +56,21 @@ Grid::Grid(const int row, const int col) : grid_space(row, std::vector<HexSpace>
 			//therefore, north (or up) is -1 and south (down) is + 1 
 		
 			//left
+ 
+			int west_ind = (i % 2 == 0) ? (j - 1) : j;
+			int east_ind = (i % 2 == 0) ? j : (j + 1);
 
 			if(j != 0){
 				CurrentHex->neighbors[WEST] = &grid_space[i][j - 1];
-				if (i != row - 1) CurrentHex->neighbors[SOUTH_WEST] = &grid_space[i + 1][j - 1];
- 				if( i != 0) CurrentHex->neighbors[NORTH_WEST] = &grid_space [i - 1][j - 1];
+				if (i != row - 1) CurrentHex->neighbors[SOUTH_WEST] = &grid_space[i + 1][west_ind];
+ 				if( i != 0) CurrentHex->neighbors[NORTH_WEST] = &grid_space [i - 1][west_ind];
 			} 
 			
 			//right
 			if(j != col - 1){
 				CurrentHex->neighbors[EAST] = &grid_space[i][j + 1];
-				if(i != row - 1)CurrentHex->neighbors[SOUTH_EAST] = &grid_space[i + 1][j + 1];
-				if (i != 0) CurrentHex->neighbors[NORTH_EAST] = &grid_space[i - 1][j + 1];
+				if(i != row - 1)CurrentHex->neighbors[SOUTH_EAST] = &grid_space[i + 1][east_ind];
+				if (i != 0) CurrentHex->neighbors[NORTH_EAST] = &grid_space[i - 1][east_ind];
 
 			}
 
@@ -304,7 +307,7 @@ void Grid::renderGrid(
 }
 
 int getHeuristicDistance(const HexSpace &a, const HexSpace &b) {
-	return static_cast<int>((std::sqrt(std::pow(a.x_position - b.x_position, 2) + std::pow(a.y_position - b.y_position, 2))) / (2 * hexdata::radius));
+	return static_cast<int>((std::sqrt(std::pow(a.x_position - b.x_position, 2) + std::pow(a.y_position - b.y_position, 2))));
 }
 
 std::forward_list<const HexSpace*> Grid::ReconstructPath(const Node &node) {
@@ -317,6 +320,10 @@ std::forward_list<const HexSpace*> Grid::ReconstructPath(const Node &node) {
 		list.push_front(current_node->hex);
 		current_node = &this->astar_nodes[current_node->parent];
 	}
+	std::cout << "PATH:\n";
+	for(auto hex : list){
+		std::cout << "HEX X: " << hex->x_position << ", HEX Y: " << hex->y_position << "\n";
+	};
 
 	return list;
 }
@@ -326,23 +333,30 @@ std::expected<std::forward_list<HexSpace const*>, AstarError> Grid::Astar(const 
 	HexSpace const* current_hex = src_hex;
 	Node* current_node = &this->astar_nodes[current_hex];
 
-	this->astar_nodes[current_hex].total_cost = current_hex->move_cost + getHeuristicDistance(*src_hex, *dest_hex);
+	current_node->tentative_cost = 0;
+	current_node->f_cost = getHeuristicDistance(*current_hex, *dest_hex);
 
 	open_list.push(current_node);
 
 	while (!this->open_list.empty()) { 
-	        current_node->visited = true;
 		current_node = open_list.top();
 		open_list.pop();
 		current_hex = current_node->hex;
+
+		if(current_node->visited) continue;
+		current_node->visited = true;
 
 		if(current_hex == dest_hex) {
 			auto path = this->ReconstructPath(*current_node);
 			for(auto &node : this->astar_nodes){
 				node.second.parent = nullptr;
 				node.second.visited = false;
-				node.second.tentative_cost = 0;
-				node.second.total_cost = 0;
+				node.second.tentative_cost = 65535;
+				node.second.f_cost = 0;
+			}
+
+			while (!this->open_list.empty()) {
+				open_list.pop();
 			}
 
 			return path;
@@ -350,24 +364,32 @@ std::expected<std::forward_list<HexSpace const*>, AstarError> Grid::Astar(const 
 
 		for (const HexSpace* hex: current_hex->neighbors){
 			if(hex == nullptr) continue;
+
 			Node *neighbor = &this->astar_nodes[hex];
+			const uint16_t updated_tentative = current_node->tentative_cost + hex->move_cost;
 
-			if(neighbor->visited == true){
-				if((current_node->total_cost + neighbor->tentative_cost) < neighbor->total_cost){
-					neighbor->total_cost = current_node->total_cost + neighbor->tentative_cost;
-					neighbor->parent = current_hex;
-					open_list.push(neighbor);
-
-				}
+			if(neighbor->visited == true and !(updated_tentative < neighbor->tentative_cost)){
 				continue;
+			} else if(updated_tentative < neighbor->tentative_cost){
+				neighbor->tentative_cost = updated_tentative;
+				neighbor->f_cost = neighbor->tentative_cost + getHeuristicDistance(*hex, *dest_hex);
+				if(neighbor->visited) std::sort(open_list.push_range)
+				neighbor->visited = false;
+				neighbor->parent = current_hex;
+				open_list.push(neighbor);
 			}
-
-			neighbor->visited = true;
-			neighbor->tentative_cost = hex->move_cost + getHeuristicDistance(*hex, *dest_hex);
-			neighbor->total_cost = current_node->total_cost + neighbor->tentative_cost;
-			neighbor->parent = current_hex;
-			open_list.push(neighbor);
 		};
+	}
+
+	for(auto &node : this->astar_nodes){
+		node.second.parent = nullptr;
+		node.second.visited = false;
+		node.second.tentative_cost = 65535;
+		node.second.f_cost = 0;
+	}
+
+	while (!this->open_list.empty()) {
+		open_list.pop();
 	}
 
 	return std::unexpected(AstarError::NoPathFound); //err
