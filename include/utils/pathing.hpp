@@ -10,6 +10,8 @@ namespace grid {
         const HexSpace &space;
         Node *parent;
         int moveCost;
+        int heuristic;
+        [[nodiscard]] int totalCost() const { return moveCost + heuristic; }
     };
 
     class AStar {

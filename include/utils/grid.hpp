@@ -83,6 +83,8 @@ void initAssets();
 }
 
 class Grid {
+	std::unordered_map<HexSpace*, uint16_t> astar_nodes;
+	std::vec
 	public:
 
 	std::vector<std::vector<HexSpace>> grid_space;
@@ -95,6 +97,6 @@ class Grid {
 
 	void renderGrid(std::vector<std::vector<HexSpace>> grid, const bool debug);
 
-	std::vector<const HexSpace *> astar( const HexSpace &source, const HexSpace &destination);
+	std::vector<const HexSpace*> Astar(const HexSpace &src_hex, const HexSpace &dest_hex);
 };
 #endif

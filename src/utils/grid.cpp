@@ -24,10 +24,9 @@ float inradius = (hexdata::radius * std::sqrtf(3.0) / 2.0);
 
 }
 
-Grid::Grid(const int row, const int col) : grid_space(){ // std::vector<std::vector<HexSpace>> 
-	// i is our row (y) index
-	// j is our column (x) index
-	
+Grid::Grid(const int row, const int col) : grid_space(row, std::vector<HexSpace>(col)){ 
+	this->astar_nodes.reserve(row * col);
+
 	//hexagon math
 	// hexdata::radius = ScreenWidth / 24.0;
 	// hexdata::inradius = (hexdata::radius * std::sqrtf(3.0)) / 2.0;
@@ -47,6 +46,7 @@ Grid::Grid(const int row, const int col) : grid_space(){ // std::vector<std::vec
 
 		for(int j = 0; j < col; j++){
 			HexSpace *CurrentHex = &grid_space[i][j];
+			this->astar_nodes[CurrentHex] = 0;
 			//cannot traverse off of the map 
 		
 
@@ -307,105 +307,7 @@ int getHeuristicDistance(const HexSpace &a, const HexSpace &b) {
 		std::pow(a.y_position - b.y_position, 2)));
 }
 
-// Returns a path reconstruction where path[0] is start
-std::vector<const HexSpace*> reconstructPath(const Node *currentNode) {
-	std::vector<const HexSpace*> wPath;
-	std::vector<const HexSpace*> path;
-
-	while (currentNode != nullptr) {
-		wPath.push_back(&currentNode->space);
-		currentNode = currentNode->parent;
-	}
-
-	while (!wPath.empty()) {
-		path.push_back(wPath.back());
-		wPath.pop_back();
-	}
-
-	return path;
-}
-
-std::vector<const HexSpace *> Grid::astar(
-	const HexSpace &source,
-	const HexSpace &destination,
-	const std::vector<std::vector<HexSpace>> &grid)
-{
-	auto closedList = std::vector<Node*>();
-	auto openList   = std::vector<Node*>();
-	auto nodeList   = std::unordered_map<const HexSpace*, std::unique_ptr<Node>>();
-	Node* startNode = nullptr;
-	static int maxCost = 9999;
-
-	// Create nodes for each HexSpace in grid, set startNode
-	for (auto &x : grid) {
-		for (auto &y : x) {
-			nodeList.emplace(&y, std::make_unique<Node>(
-				Node{
-				y,
-				nullptr,
-				y.move_cost,
-					maxCost
-			}
-			));
-		}
-	}
-
-
-	openList.push_back(startNode);
-
-	while (!openList.empty()) {
-		// Set currentNode as node with the lowest total cost
-		std::ranges::sort(openList, [](const Node* a, const Node* b)
-		{
-			return a->totalCost() > b->totalCost();
-		});
-
-		Node* currentNode = openList.back();
-
-		// Return if destination has been reached
-		if (&currentNode->space == &destination) {
-			return reconstructPath(currentNode);
-		}
-
-		// Move currentNode from open to closed
-		closedList.push_back(currentNode);
-		openList.pop_back();
-
-		// Establish list of neighbors
-		std::vector<Node*> neighbors;
-		for (const HexSpace* neighbor : currentNode->space.neighbors) {
-			if (neighbor != nullptr &&
-				nodeList.contains(neighbor)) {
-				neighbors.push_back(nodeList.at(neighbor).get());
-				}
-		}
-
-		// Check all neighboring nodes
-		for (auto &neighbor : neighbors) {
-			if (std::ranges::contains(closedList, neighbor)) continue;
-
-			if (neighbor->space.occupier != nullptr &&
-				&neighbor->space != &destination) continue;
-
-			const int tentativeCost =
-				currentNode->moveCost
-				+ getHeuristicDistance(currentNode->space, neighbor->space)
-				+ neighbor->space.move_cost;
-
-			if (!std::ranges::contains(openList, neighbor)) {
-				openList.push_back(neighbor);
-			} else if (tentativeCost > neighbor->moveCost) {
-				continue;
-			}
-
-			neighbor->parent = currentNode;
-			neighbor->moveCost = tentativeCost;
-			neighbor->heuristic = getHeuristicDistance(neighbor->space, destination);
-		}
-	}
-
-	// Return just source on failure
-	return std::vector(1, &source);
+std::vector<HexSpace const*> Grid::Astar(const HexSpace &src_hex, const HexSpace &dest_hex){
 }
 
 namespace texture {
