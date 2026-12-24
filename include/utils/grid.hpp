@@ -1,11 +1,14 @@
 #ifndef RTS_GRID_H
 #define RTS_GRID_H
 
+#include <functional>
 #include <unordered_map>
 #include <vector>
 #include <cstdint>
-#include <utils/slotmap.hpp>
+#include <queue>
 #include <cmath>
+
+#include <utils/slotmap.hpp>
 
 extern "C" {
 #include"raylib.h"
@@ -83,8 +86,25 @@ void initAssets();
 }
 
 class Grid {
-	std::unordered_map<HexSpace*, uint16_t> astar_nodes;
-	std::vec
+	struct Node {
+		HexSpace const* parent = nullptr;
+		HexSpace* hex; 
+		uint32_t total_cost = 0; 
+	};	
+
+	struct CompareNodePtr{
+		bool operator()(const Node* lhs, const Node *rhs){
+			return lhs->total_cost < rhs->total_cost;
+		};
+	};
+
+	//min heap returns lowest cost Node 
+	std::priority_queue<Node, std::vector<Node>, CompareNodePtr> open_list; 
+
+	//quick Node lookups
+	std::unordered_map<const HexSpace*, Node> astar_nodes;
+	std::unordered_map<const HexSpace*, bool> astar_visited;
+
 	public:
 
 	std::vector<std::vector<HexSpace>> grid_space;

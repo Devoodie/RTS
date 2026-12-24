@@ -25,7 +25,9 @@ float inradius = (hexdata::radius * std::sqrtf(3.0) / 2.0);
 }
 
 Grid::Grid(const int row, const int col) : grid_space(row, std::vector<HexSpace>(col)){ 
-	this->astar_nodes.reserve(row * col);
+	const uint16_t hex_amount = row * col;
+	this->astar_nodes.reserve(hex_amount);
+	this->astar_visited.reserve(hex_amount);
 
 	//hexagon math
 	// hexdata::radius = ScreenWidth / 24.0;
@@ -46,7 +48,8 @@ Grid::Grid(const int row, const int col) : grid_space(row, std::vector<HexSpace>
 
 		for(int j = 0; j < col; j++){
 			HexSpace *CurrentHex = &grid_space[i][j];
-			this->astar_nodes[CurrentHex] = 0;
+			this->astar_nodes[CurrentHex] = Node{ .hex = CurrentHex};
+			this->astar_visited[CurrentHex] = false;
 			//cannot traverse off of the map 
 		
 
@@ -307,7 +310,24 @@ int getHeuristicDistance(const HexSpace &a, const HexSpace &b) {
 		std::pow(a.y_position - b.y_position, 2)));
 }
 
+
 std::vector<HexSpace const*> Grid::Astar(const HexSpace &src_hex, const HexSpace &dest_hex){
+	HexSpace const* current_node = &src_hex;
+
+	this->astar_visited[current_node] = true;
+	this->astar_nodes[current_node].total_cost = current_node->move_cost + getHeuristicDistance(src_hex, dest_hex);
+
+	for (const HexSpace* hex: current_node->neighbors){ // create an openlist
+	        Node *neighbor = &this->astar_nodes[hex];
+		neighbor->parent = current_node;
+		neighbor->total_cost = this->astar_nodes[hex].total_cost + hex->move_cost + getHeuristicDistance(*hex, dest_hex); //f(n) = h(n) + g(n)
+	        open_list.push(neighbor);
+	};
+
+	while (!this->open_list.empty()) { //worst case complexity instead of mainting an open list
+		for (const HexSpace* hex: current_node->neighbors){
+		};
+	}
 }
 
 namespace texture {
