@@ -520,16 +520,27 @@ void Game::handleSignal(ui::UiSignal signal){
 	Vector2 wrld_point = GetScreenToWorld2D(GetMousePosition(), this->camera);
 	switch(signal){
 		case ui::UiSignal::kSigMove:
-			selected_unit->position.x = selected_hex2->x_position;
-			selected_unit->position.y = selected_hex2->y_position;
+			{
 			selected_unit->current_hex = selected_hex2;
 
 			this->selected_hex2->occupier_key = selected_hex->occupier_key;
 			this->selected_hex->occupier_key = std::nullopt;
 
 			this->ui_manager.hideElements();
-			this->state = MOVING;
+
+			auto path = this->grid.Astar(selected_hex, selected_hex2);
+
+			if(path.has_value()){
+				this->unit_path = path.value();
+				selected_unit->position.x = this->unit_path.front()->x_position;
+				selected_unit->position.y = this->unit_path.front()->y_position;	
+				this->state = MOVING;
+			} else {
+				std::cerr <<"[handleSignal] MOVE ERR\n" << std::endl;
+				return;
+			}
 			break;
+			}
 		case ui::UiSignal::kSigFire:{
 			assert("Number of atks Greater than 0" && this->selected_unit->atks_left > 0);
 			this->selected_unit->atks_left -= 1;
@@ -659,7 +670,13 @@ void Game::Move(){ // this needs some refactoring
 		unit_ptr->render_rect.x = new_pos.x;
 		unit_ptr->render_rect.y = new_pos.y;
 	} else {
-		escape();
+		this->unit_path.pop_front();
+		if(this->unit_path.empty()) { 
+			escape();
+			return;
+		}
+		unit_ptr->position.x = this->unit_path.front()->x_position;
+		unit_ptr->position.y = this->unit_path.front()->y_position;
 	}
 }
 

@@ -58,6 +58,8 @@ class Game {
 
 		Camera2D &camera;
 
+		std::forward_list<const HexSpace*> unit_path;
+
 		Game(Camera2D &camera, const int rows, const int cols);	
 
 		void playerInit(int playerCount);

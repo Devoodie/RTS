@@ -1,8 +1,9 @@
 #ifndef RTS_GRID_H
 #define RTS_GRID_H
 
-#include <functional>
+#include <expected>
 #include <unordered_map>
+#include <forward_list>
 #include <vector>
 #include <cstdint>
 #include <queue>
@@ -85,11 +86,17 @@ void initAssets();
 
 }
 
+enum class AstarError {
+	NoPathFound,
+};
+
 class Grid {
 	struct Node {
 		HexSpace const* parent = nullptr;
 		HexSpace* hex; 
-		uint32_t total_cost = 0; 
+		uint16_t total_cost = 0; 
+		uint16_t tentative_cost = 0;
+		bool visited = false;
 	};	
 
 	struct CompareNodePtr{
@@ -99,11 +106,12 @@ class Grid {
 	};
 
 	//min heap returns lowest cost Node 
-	std::priority_queue<Node, std::vector<Node>, CompareNodePtr> open_list; 
+	std::priority_queue<Node*, std::vector<Node*>, CompareNodePtr> open_list; 
 
 	//quick Node lookups
 	std::unordered_map<const HexSpace*, Node> astar_nodes;
-	std::unordered_map<const HexSpace*, bool> astar_visited;
+
+	std::forward_list<const HexSpace*> ReconstructPath(const Node &node);
 
 	public:
 
@@ -117,6 +125,7 @@ class Grid {
 
 	void renderGrid(std::vector<std::vector<HexSpace>> grid, const bool debug);
 
-	std::vector<const HexSpace*> Astar(const HexSpace &src_hex, const HexSpace &dest_hex);
+	std::expected<std::forward_list<const HexSpace*>, AstarError> Astar(const HexSpace *const src_hex, const HexSpace * const dest_hex);
 };
+
 #endif

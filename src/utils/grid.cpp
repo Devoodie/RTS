@@ -27,7 +27,6 @@ float inradius = (hexdata::radius * std::sqrtf(3.0) / 2.0);
 Grid::Grid(const int row, const int col) : grid_space(row, std::vector<HexSpace>(col)){ 
 	const uint16_t hex_amount = row * col;
 	this->astar_nodes.reserve(hex_amount);
-	this->astar_visited.reserve(hex_amount);
 
 	//hexagon math
 	// hexdata::radius = ScreenWidth / 24.0;
@@ -49,7 +48,6 @@ Grid::Grid(const int row, const int col) : grid_space(row, std::vector<HexSpace>
 		for(int j = 0; j < col; j++){
 			HexSpace *CurrentHex = &grid_space[i][j];
 			this->astar_nodes[CurrentHex] = Node{ .hex = CurrentHex};
-			this->astar_visited[CurrentHex] = false;
 			//cannot traverse off of the map 
 		
 
@@ -306,28 +304,73 @@ void Grid::renderGrid(
 }
 
 int getHeuristicDistance(const HexSpace &a, const HexSpace &b) {
-	return static_cast<int>(std::sqrt(std::pow(a.x_position - b.x_position, 2) +
-		std::pow(a.y_position - b.y_position, 2)));
+	return static_cast<int>((std::sqrt(std::pow(a.x_position - b.x_position, 2) + std::pow(a.y_position - b.y_position, 2))) / (2 * hexdata::radius));
+}
+
+std::forward_list<const HexSpace*> Grid::ReconstructPath(const Node &node) {
+	std::forward_list<const HexSpace*> list;
+
+	list.push_front(node.hex);
+	Node *current_node = &this->astar_nodes[node.parent];
+
+	while (current_node->parent != nullptr) {
+		list.push_front(current_node->hex);
+		current_node = &this->astar_nodes[current_node->parent];
+	}
+
+	return list;
 }
 
 
-std::vector<HexSpace const*> Grid::Astar(const HexSpace &src_hex, const HexSpace &dest_hex){
-	HexSpace const* current_node = &src_hex;
+std::expected<std::forward_list<HexSpace const*>, AstarError> Grid::Astar(const HexSpace *const src_hex, const HexSpace *const dest_hex){
+	HexSpace const* current_hex = src_hex;
+	Node* current_node = &this->astar_nodes[current_hex];
 
-	this->astar_visited[current_node] = true;
-	this->astar_nodes[current_node].total_cost = current_node->move_cost + getHeuristicDistance(src_hex, dest_hex);
+	this->astar_nodes[current_hex].total_cost = current_hex->move_cost + getHeuristicDistance(*src_hex, *dest_hex);
 
-	for (const HexSpace* hex: current_node->neighbors){ // create an openlist
-	        Node *neighbor = &this->astar_nodes[hex];
-		neighbor->parent = current_node;
-		neighbor->total_cost = this->astar_nodes[hex].total_cost + hex->move_cost + getHeuristicDistance(*hex, dest_hex); //f(n) = h(n) + g(n)
-	        open_list.push(neighbor);
-	};
+	open_list.push(current_node);
 
-	while (!this->open_list.empty()) { //worst case complexity instead of mainting an open list
-		for (const HexSpace* hex: current_node->neighbors){
+	while (!this->open_list.empty()) { 
+	        current_node->visited = true;
+		current_node = open_list.top();
+		open_list.pop();
+		current_hex = current_node->hex;
+
+		if(current_hex == dest_hex) {
+			auto path = this->ReconstructPath(*current_node);
+			for(auto &node : this->astar_nodes){
+				node.second.parent = nullptr;
+				node.second.visited = false;
+				node.second.tentative_cost = 0;
+				node.second.total_cost = 0;
+			}
+
+			return path;
+		}
+
+		for (const HexSpace* hex: current_hex->neighbors){
+			if(hex == nullptr) continue;
+			Node *neighbor = &this->astar_nodes[hex];
+
+			if(neighbor->visited == true){
+				if((current_node->total_cost + neighbor->tentative_cost) < neighbor->total_cost){
+					neighbor->total_cost = current_node->total_cost + neighbor->tentative_cost;
+					neighbor->parent = current_hex;
+					open_list.push(neighbor);
+
+				}
+				continue;
+			}
+
+			neighbor->visited = true;
+			neighbor->tentative_cost = hex->move_cost + getHeuristicDistance(*hex, *dest_hex);
+			neighbor->total_cost = current_node->total_cost + neighbor->tentative_cost;
+			neighbor->parent = current_hex;
+			open_list.push(neighbor);
 		};
 	}
+
+	return std::unexpected(AstarError::NoPathFound); //err
 }
 
 namespace texture {
