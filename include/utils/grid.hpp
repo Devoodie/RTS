@@ -101,12 +101,12 @@ class Grid {
 
 	struct CompareNodePtr{
 		bool operator()(const Node* lhs, const Node *rhs){
-			return lhs->f_cost < rhs->f_cost;
+			return lhs->f_cost > rhs->f_cost;
 		};
 	};
 
 	//min heap returns lowest cost Node 
-	std::vector<Node*> open_list; 
+	std::priority_queue<Node*, std::vector<Node*>, CompareNodePtr> open_list; 
 
 	//quick Node lookups
 	std::unordered_map<const HexSpace*, Node> astar_nodes;

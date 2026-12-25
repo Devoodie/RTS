@@ -307,7 +307,7 @@ void Grid::renderGrid(
 }
 
 int getHeuristicDistance(const HexSpace &a, const HexSpace &b) {
-	return static_cast<int>((std::sqrt(std::pow(a.x_position - b.x_position, 2) + std::pow(a.y_position - b.y_position, 2))));
+	return static_cast<int>((std::sqrt(std::pow(a.x_position - b.x_position, 2) + std::pow(a.y_position - b.y_position, 2))) / ( 2 * hexdata::radius));
 }
 
 std::forward_list<const HexSpace*> Grid::ReconstructPath(const Node &node) {
@@ -373,7 +373,6 @@ std::expected<std::forward_list<HexSpace const*>, AstarError> Grid::Astar(const 
 			} else if(updated_tentative < neighbor->tentative_cost){
 				neighbor->tentative_cost = updated_tentative;
 				neighbor->f_cost = neighbor->tentative_cost + getHeuristicDistance(*hex, *dest_hex);
-				if(neighbor->visited) std::sort(open_list.push_range)
 				neighbor->visited = false;
 				neighbor->parent = current_hex;
 				open_list.push(neighbor);
