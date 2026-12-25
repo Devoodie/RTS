@@ -18,6 +18,11 @@ extern "C" {
 class Unit;
 class Building;
 
+enum class HexType{
+	kGrass = 0,
+	kMountainGrass,
+};
+
 class HexSpace {	
 	public:
 		HexSpace *neighbors[6] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
@@ -37,6 +42,7 @@ class HexSpace {
 			return x_position == other.x_position && y_position == other.y_position;
 		}
 
+		HexType hex_type = HexType::kGrass;
 	HexSpace();
 };
 
@@ -80,6 +86,7 @@ enum textures {
 	kInfoRect,
 	kHQ,
 	kWarehouse,
+	kMountain,
 };
 
 void initAssets();
@@ -119,7 +126,7 @@ class Grid {
 
 	Grid(const int row, const int col);
 
-	void renderBuildings(const SlotMap<Building> &buildings, const bool debug);
+	void renderStructures(const SlotMap<Building> &buildings, const bool debug);
 
 	void renderUnits(const SlotMap<Unit> &units, const bool debug);
 

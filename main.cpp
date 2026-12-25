@@ -40,6 +40,8 @@ int main(void){
 	game.players[0].units.push_back(plyr1_unit);
 	game.grid.grid_space[0][0].occupier_key = plyr1_unit;
 
+	game.grid.grid_space[0][3].hex_type = HexType::kMountainGrass;
+
 	//player2 unit
 	Slot plyr2_unit = game.units.Insert(Unit(&game.grid.grid_space[0][5], INFANTRY, 1));
 	game.players[1].units.push_back(plyr2_unit);
@@ -78,7 +80,7 @@ int main(void){
 		BeginMode2D(camera);
 
 		game.grid.renderGrid(game.grid.grid_space, false);
-		game.grid.renderBuildings(game.buildings, true);
+		game.grid.renderStructures(game.buildings, true);
 		game.grid.renderUnits(game.units, true );
 
 		EndMode2D();

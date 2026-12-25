@@ -1,5 +1,6 @@
 #include "engine/ui.hpp"
 #include <algorithm>
+#include <chrono>
 #include <cstdlib>
 #include <iostream>
 #include <cassert>
@@ -528,7 +529,12 @@ void Game::handleSignal(ui::UiSignal signal){
 
 			this->ui_manager.hideElements();
 
+			auto begin = std::chrono::steady_clock::now();
 			auto path = this->grid.Astar(selected_hex, selected_hex2);
+			auto end = std::chrono::steady_clock::now();
+			auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - begin).count();
+
+			std::cout << "AStar Took: " << duration << "ms\n" << std::endl;
 
 			if(path.has_value()){
 				this->unit_path = path.value();

@@ -120,7 +120,7 @@ Grid::Grid(const int row, const int col) : grid_space(row, std::vector<HexSpace>
 }
 
 //iterate over building values in slotmap
-void Grid::renderBuildings(const SlotMap<Building> &buildings, const bool debug){
+void Grid::renderStructures(const SlotMap<Building> &buildings, const bool debug){
 	const float draw_width = hexdata::inradius;
 	const float draw_height = hexdata::radius;
 
@@ -276,7 +276,7 @@ void Grid::renderGrid(
 
 			DrawTexturePro(texture_map[kGrassHex], source_rectangle , hexagon_rectangle, hex_pos, 0, RAYWHITE);
 
-			//draw border
+			//draw 3d border
 			if(j == 0 or j == grid_space[i].size() - 1 or i == grid_space.size() - 1){
 
 				border_rectangle.x = hexagon_rectangle.x + hexdata::inradius - (std::sqrt(3) / 2)  * hexdata::radius;
@@ -287,6 +287,14 @@ void Grid::renderGrid(
 
 				DrawTexturePro(texture_map[kGrassBorder], source_rectangle , border_rectangle, hex_pos, 0, RAYWHITE);
 
+			}
+
+			//draw mountain
+			if(CurrentHex->hex_type == HexType::kMountainGrass){
+				source_rectangle.width = float(texture_map[kMountain].width);
+				source_rectangle.height = float(texture_map[kMountain].height);
+
+				DrawTexturePro(texture_map[kMountain], source_rectangle , hexagon_rectangle, hex_pos, 0, RAYWHITE);
 			}
 
 			if (debug){ 
@@ -417,6 +425,7 @@ void initAssets(){
 	const Texture2D info_rectangle = LoadTexture("../assets/Info_Rectangle.png");
 	const Texture2D hq = LoadTexture("../assets/HQ.png");
 	const Texture2D warehouse = LoadTexture("../assets/Warehouse.png");
+	const Texture2D mountain = LoadTexture("../assets/Mountain_Cluster_Main.png");
 
 	default_font = LoadFont("../assets/Badloc_ICG.ttf");
 
@@ -439,5 +448,7 @@ void initAssets(){
 	texture_map[kInfoRect] = info_rectangle;
 	texture_map[kHQ] = hq;
 	texture_map[kWarehouse] = warehouse;
+
+	texture_map[kMountain] = mountain;
 }
 }
