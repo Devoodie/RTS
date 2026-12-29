@@ -40,8 +40,12 @@ int main(void){
 	game.players[0].units.push_back(plyr1_unit);
 	game.grid.grid_space[0][0].occupier_key = plyr1_unit;
 
-	game.grid.grid_space[0][3].hex_type = HexType::kMountainGrass;
+	// game.grid.grid_space[0][3].hex_type = HexType::kMountainGrass;
+	// game.grid.grid_space[0][3].move_cost = 3;
 
+	game.grid.grid_space[1][3].hex_type = HexType::kMountainGrass;
+	game.grid.grid_space[1][3].move_cost = 3;
+	
 	//player2 unit
 	Slot plyr2_unit = game.units.Insert(Unit(&game.grid.grid_space[0][5], INFANTRY, 1));
 	game.players[1].units.push_back(plyr2_unit);

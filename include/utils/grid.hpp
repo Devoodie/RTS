@@ -36,7 +36,7 @@ class HexSpace {
 		float x_position;
 		float y_position;
 
-		int move_cost;
+		int move_cost = 1;
 		int env_defense;
 		bool operator==(const HexSpace& other) const {
 			return x_position == other.x_position && y_position == other.y_position;
