@@ -28,9 +28,9 @@ class Unit {
 
 		//stats 
 		float hp;
+		float move_speed;
 		uint8_t attacks;
 		uint8_t attack_range;
-		uint8_t move_speed;
 		uint8_t cmbt_str;
 		uint8_t defense;
 

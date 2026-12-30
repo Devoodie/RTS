@@ -24,9 +24,9 @@ float inradius = (hexdata::radius * std::sqrtf(3.0) / 2.0);
 
 }
 
-Grid::Grid(const int row, const int col) : grid_space(row, std::vector<HexSpace>(col)){ 
+Grid::Grid(const int row, const int col, std::optional<std::vector<Node>> &mv_range) : grid_space(row, std::vector<HexSpace>(col)), unit_move_range(mv_range) { 
 	const uint16_t hex_amount = row * col;
-	this->astar_nodes.reserve(hex_amount);
+	this->pathing_nodes.reserve(hex_amount);
 
 	//hexagon math
 	// hexdata::radius = ScreenWidth / 24.0;
@@ -47,7 +47,7 @@ Grid::Grid(const int row, const int col) : grid_space(row, std::vector<HexSpace>
 
 		for(int j = 0; j < col; j++){
 			HexSpace *CurrentHex = &grid_space[i][j];
-			this->astar_nodes[CurrentHex] = Node{ .hex = CurrentHex};
+			this->pathing_nodes[CurrentHex] = Node{ .hex = CurrentHex};
 			//cannot traverse off of the map 
 		
 
@@ -322,11 +322,11 @@ std::forward_list<const HexSpace*> Grid::ReconstructPath(const Node &node) {
 	std::forward_list<const HexSpace*> list;
 
 	list.push_front(node.hex);
-	Node *current_node = &this->astar_nodes[node.parent];
+	Node *current_node = &this->pathing_nodes[node.parent];
 
 	while (current_node->parent != nullptr) {
 		list.push_front(current_node->hex);
-		current_node = &this->astar_nodes[current_node->parent];
+		current_node = &this->pathing_nodes[current_node->parent];
 	}
 	std::cout << "PATH:\n";
 	for(auto hex : list){
@@ -337,9 +337,9 @@ std::forward_list<const HexSpace*> Grid::ReconstructPath(const Node &node) {
 }
 
 
-std::expected<std::forward_list<HexSpace const*>, AstarError> Grid::Astar(const HexSpace *const src_hex, const HexSpace *const dest_hex){
+std::expected<std::forward_list<HexSpace const*>, PathingError> Grid::Astar(const HexSpace *const src_hex, const HexSpace *const dest_hex){
 	HexSpace const* current_hex = src_hex;
-	Node* current_node = &this->astar_nodes[current_hex];
+	Node* current_node = &this->pathing_nodes[current_hex];
 
 	current_node->tentative_cost = 0;
 	current_node->f_cost = getHeuristicDistance(*current_hex, *dest_hex);
@@ -356,7 +356,7 @@ std::expected<std::forward_list<HexSpace const*>, AstarError> Grid::Astar(const 
 
 		if(current_hex == dest_hex) {
 			auto path = this->ReconstructPath(*current_node);
-			for(auto &node : this->astar_nodes){
+			for(auto &node : this->pathing_nodes){
 				node.second.parent = nullptr;
 				node.second.visited = false;
 				node.second.tentative_cost = 65535;
@@ -373,7 +373,7 @@ std::expected<std::forward_list<HexSpace const*>, AstarError> Grid::Astar(const 
 		for (const HexSpace* hex: current_hex->neighbors){
 			if(hex == nullptr) continue;
 
-			Node *neighbor = &this->astar_nodes[hex];
+			Node *neighbor = &this->pathing_nodes[hex];
 			const uint16_t updated_tentative = current_node->tentative_cost + hex->move_cost;
 
 			if(neighbor->visited == true and !(updated_tentative < neighbor->tentative_cost)){
@@ -388,7 +388,7 @@ std::expected<std::forward_list<HexSpace const*>, AstarError> Grid::Astar(const 
 		};
 	}
 
-	for(auto &node : this->astar_nodes){
+	for(auto &node : this->pathing_nodes){
 		node.second.parent = nullptr;
 		node.second.visited = false;
 		node.second.tentative_cost = 65535;
@@ -399,7 +399,66 @@ std::expected<std::forward_list<HexSpace const*>, AstarError> Grid::Astar(const 
 		open_list.pop();
 	}
 
-	return std::unexpected(AstarError::NoPathFound); //err
+	return std::unexpected(PathingError::NoPathFound); //err
+}
+
+//std::expected<std::vector<Grid::Node>, PathingError>
+//pretty much like astar but we're going to ignore the heuristic portion
+std::expected<std::vector<Node>, PathingError> Grid::GetMoveRange(const HexSpace *const src_hex, const Unit *const unit_ptr){
+
+	if(src_hex == nullptr or unit_ptr == nullptr) return std::unexpected(PathingError::NullPointerArgument);
+
+	HexSpace const* current_hex = src_hex;
+	Node* current_node = &this->pathing_nodes[current_hex];
+
+	std::vector<Node> nodes;
+
+	int size = 0;
+
+	for(int i =  0; i < unit_ptr->move_speed; ++i){
+		size += 6 * (i + 1);
+	}
+
+	nodes.reserve(size);
+
+	current_node->tentative_cost = 0;
+
+	open_list.push(current_node);
+
+	while (!this->open_list.empty()) { 
+		current_node = open_list.top();
+		open_list.pop();
+		current_hex = current_node->hex;
+
+		if(current_node->visited or current_node->tentative_cost > unit_ptr->move_speed) continue;
+		current_node->visited = true;
+
+		for (const HexSpace* hex: current_hex->neighbors){
+			if(hex == nullptr) continue;
+
+			Node *neighbor = &this->pathing_nodes[hex];
+			const uint16_t updated_tentative = current_node->tentative_cost + hex->move_cost;
+
+			if(neighbor->visited == true and !(updated_tentative < neighbor->tentative_cost)){
+				continue;
+			} else if(updated_tentative < neighbor->tentative_cost){
+				neighbor->tentative_cost = updated_tentative;
+				neighbor->f_cost = 0;
+				neighbor->visited = false;
+				neighbor->parent = current_hex;
+				open_list.push(neighbor);
+			}
+		};
+	}
+
+	for(auto &node : this->pathing_nodes){
+		if(node.second.visited) nodes.push_back(node.second);
+		node.second.parent = nullptr;
+		node.second.visited = false;
+		node.second.tentative_cost = 65535;
+		node.second.f_cost = 0;
+	}
+	return nodes;
 }
 
 namespace texture {

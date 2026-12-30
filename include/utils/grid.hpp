@@ -36,7 +36,8 @@ class HexSpace {
 		float x_position;
 		float y_position;
 
-		int move_cost = 1;
+		float move_cost = 1;
+
 		int env_defense;
 		bool operator==(const HexSpace& other) const {
 			return x_position == other.x_position && y_position == other.y_position;
@@ -93,11 +94,14 @@ void initAssets();
 
 }
 
-enum class AstarError {
+enum class PathingError {
 	NoPathFound,
+	NullPointerArgument,
 };
 
 class Grid {
+	public:
+
 	struct Node {
 		HexSpace const* parent = nullptr;
 		HexSpace* hex; 
@@ -116,15 +120,15 @@ class Grid {
 	std::priority_queue<Node*, std::vector<Node*>, CompareNodePtr> open_list; 
 
 	//quick Node lookups
-	std::unordered_map<const HexSpace*, Node> astar_nodes;
+	std::unordered_map<const HexSpace*, Node> pathing_nodes;
 
-	std::forward_list<const HexSpace*> ReconstructPath(const Node &node);
-
-	public:
+	std::optional<std::vector<Node>>& unit_move_range;
 
 	std::vector<std::vector<HexSpace>> grid_space;
 
-	Grid(const int row, const int col);
+	Grid(const int row, const int col, std::optional<std::vector<Node>> &mv_range);
+
+	std::forward_list<const HexSpace*> ReconstructPath(const Node &node);
 
 	void renderStructures(const SlotMap<Building> &buildings, const bool debug);
 
@@ -132,7 +136,10 @@ class Grid {
 
 	void renderGrid(std::vector<std::vector<HexSpace>> grid, const bool debug);
 
-	std::expected<std::forward_list<const HexSpace*>, AstarError> Astar(const HexSpace *const src_hex, const HexSpace * const dest_hex);
+	std::expected<std::forward_list<const HexSpace*>, PathingError> Astar(const HexSpace *const src_hex, const HexSpace * const dest_hex);
+
+	//dijkstras
+	std::expected<std::vector<Node>, PathingError> GetMoveRange(const HexSpace *const src_hex, const Unit *const unit_ptr);
 };
 
 #endif

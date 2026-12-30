@@ -106,6 +106,8 @@ engine::states Game::SelectUnit(Unit* unit_ptr){
 			params.task_capturing = true;
 			ui_manager.createUiElem(this->MousePosition, ui::ElemTypes::kTaskScroll, params); 
 		}
+
+		this->grid.GetMoveRange(const HexSpace *const src_hex, const Unit *const unit_ptr);
 		return UNIT1;
 
 	} else {

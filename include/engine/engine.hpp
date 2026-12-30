@@ -49,6 +49,7 @@ class Game {
 
 		Unit *selected_unit;
 		Unit *selected_unit2;
+		std::optional<Grid::Node> unit_mv_range;
 
 		HexSpace *selected_hex;
 		HexSpace *selected_hex2;
