@@ -24,7 +24,7 @@ float inradius = (hexdata::radius * std::sqrtf(3.0) / 2.0);
 
 }
 
-Grid::Grid(const int row, const int col, std::optional<std::vector<Node>> &mv_range) : grid_space(row, std::vector<HexSpace>(col)), unit_move_range(mv_range) { 
+Grid::Grid(const int row, const int col, const std::optional<std::unordered_map<const HexSpace*, Node>> &mv_range) : grid_space(row, std::vector<HexSpace>(col)), unit_move_range(mv_range) { 
 	const uint16_t hex_amount = row * col;
 	this->pathing_nodes.reserve(hex_amount);
 
@@ -225,7 +225,7 @@ void Grid::renderUnits(const SlotMap<Unit> &units, bool debug){
 };
 
 void Grid::renderGrid(
-		std::vector<std::vector<HexSpace>> grid_space, 
+		const std::vector<std::vector<HexSpace>> &grid_space, 
 		const bool debug
 		){
 
@@ -270,9 +270,9 @@ void Grid::renderGrid(
 			source_rectangle.width = float(texture_map[kGrassHex].width);
 			source_rectangle.height = float(texture_map[kGrassHex].height);
 
-			const HexSpace *CurrentHex = &grid_space[i][j];
-			hexagon_rectangle.x = CurrentHex->x_position - hexdata::inradius; 
-			hexagon_rectangle.y = CurrentHex->y_position - hexdata::radius - y_offset; 
+			const HexSpace *current_hex = &grid_space[i][j];
+			hexagon_rectangle.x = current_hex->x_position - hexdata::inradius; 
+			hexagon_rectangle.y = current_hex->y_position - hexdata::radius - y_offset; 
 
 			DrawTexturePro(texture_map[kGrassHex], source_rectangle , hexagon_rectangle, hex_pos, 0, RAYWHITE);
 
@@ -290,11 +290,25 @@ void Grid::renderGrid(
 			}
 
 			//draw mountain
-			if(CurrentHex->hex_type == HexType::kMountainGrass){
+			if(current_hex->hex_type == HexType::kMountainGrass){
 				source_rectangle.width = float(texture_map[kMountain].width);
 				source_rectangle.height = float(texture_map[kMountain].height);
 
 				DrawTexturePro(texture_map[kMountain], source_rectangle , hexagon_rectangle, hex_pos, 0, RAYWHITE);
+			}
+
+			if(this->unit_move_range.has_value() and this->unit_move_range->contains(current_hex)){
+				Vector2 center = {
+					.x = current_hex->x_position,
+					.y = current_hex->y_position
+				};
+				Color highlight = {
+					.r = 144,
+					.g = 213,
+					.b = 255,
+					.a = 100,
+				};
+				DrawPoly(center, 6, hexdata::radius, 90, highlight);
 			}
 
 			if (debug){ 
@@ -304,10 +318,10 @@ void Grid::renderGrid(
 					    hexagon_rectangle.width, 
 					    hexagon_rectangle.height, 
 					    RED);
-			    DrawCircle(CurrentHex->x_position, CurrentHex->y_position, 3.0, RED);
+			    DrawCircle(current_hex->x_position, current_hex->y_position, 3.0, RED);
 
 			    for(int i = 0; i < 6; ++i){
-				    DrawCircle(CurrentHex->vertices[i].x, CurrentHex->vertices[i].y, 3.0, RED);
+				    DrawCircle(current_hex->vertices[i].x, current_hex->vertices[i].y, 3.0, RED);
 			    }
 			}
 		}
@@ -404,14 +418,14 @@ std::expected<std::forward_list<HexSpace const*>, PathingError> Grid::Astar(cons
 
 //std::expected<std::vector<Grid::Node>, PathingError>
 //pretty much like astar but we're going to ignore the heuristic portion
-std::expected<std::vector<Node>, PathingError> Grid::GetMoveRange(const HexSpace *const src_hex, const Unit *const unit_ptr){
+std::expected<std::unordered_map<const HexSpace*, Node>, PathingError> Grid::GetMoveRange(const HexSpace *const src_hex, const Unit *const unit_ptr){
 
 	if(src_hex == nullptr or unit_ptr == nullptr) return std::unexpected(PathingError::NullPointerArgument);
 
 	HexSpace const* current_hex = src_hex;
 	Node* current_node = &this->pathing_nodes[current_hex];
 
-	std::vector<Node> nodes;
+	std::unordered_map<const HexSpace*, Node> nodes;
 
 	int size = 0;
 
@@ -452,7 +466,7 @@ std::expected<std::vector<Node>, PathingError> Grid::GetMoveRange(const HexSpace
 	}
 
 	for(auto &node : this->pathing_nodes){
-		if(node.second.visited) nodes.push_back(node.second);
+		if(node.second.visited) nodes[node.first] = node.second;
 		node.second.parent = nullptr;
 		node.second.visited = false;
 		node.second.tentative_cost = 65535;

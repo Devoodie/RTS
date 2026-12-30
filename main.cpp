@@ -85,7 +85,7 @@ int main(void){
 
 		game.grid.renderGrid(game.grid.grid_space, false);
 		game.grid.renderStructures(game.buildings, true);
-		game.grid.renderUnits(game.units, true );
+		game.grid.renderUnits(game.units, false);
 
 		EndMode2D();
 

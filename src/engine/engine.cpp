@@ -18,7 +18,7 @@ Player::Player(Slot hq_key) : units(50), buildings(50){
 
 namespace engine {
 
-Game::Game(Camera2D &camera, const int rows, const int cols) : grid(rows, cols),camera(camera), units(50), buildings(10), ui_manager(camera, *this){
+Game::Game(Camera2D &camera, const int rows, const int cols) : grid(rows, cols, this->unit_mv_range), unit_mv_range(std::nullopt), camera(camera), units(50), buildings(10), ui_manager(camera, *this){
 	players = std::vector<Player>();
 	player_count = 2;
 	player_index = 0;
@@ -106,8 +106,12 @@ engine::states Game::SelectUnit(Unit* unit_ptr){
 			params.task_capturing = true;
 			ui_manager.createUiElem(this->MousePosition, ui::ElemTypes::kTaskScroll, params); 
 		}
-
-		this->grid.GetMoveRange(const HexSpace *const src_hex, const Unit *const unit_ptr);
+		auto movable_hexs = this->grid.GetMoveRange(this->selected_hex, this->selected_unit); 
+		if(movable_hexs.has_value()){
+			this->unit_mv_range = movable_hexs.value();
+		} else {
+			std::cout << "[SelectUnit] Pathing ERR: "<< "\n" << std::endl;
+		}
 		return UNIT1;
 
 	} else {
@@ -126,6 +130,8 @@ void Game::escape(){
 
 	this->selected_hex = nullptr;
 	this->selected_hex2 = nullptr;
+
+	this->unit_mv_range = std::nullopt;
 
 	this->ui_manager.hideElements();
 }

@@ -99,22 +99,21 @@ enum class PathingError {
 	NullPointerArgument,
 };
 
-class Grid {
-	public:
+struct Node {
+	HexSpace const* parent = nullptr;
+	HexSpace* hex; 
+	uint16_t tentative_cost = 65535; 
+	uint16_t f_cost = 0;
+	bool visited = false;
+};	
 
-	struct Node {
-		HexSpace const* parent = nullptr;
-		HexSpace* hex; 
-		uint16_t tentative_cost = 65535; 
-		uint16_t f_cost = 0;
-		bool visited = false;
-	};	
-
-	struct CompareNodePtr{
-		bool operator()(const Node* lhs, const Node *rhs){
-			return lhs->f_cost > rhs->f_cost;
-		};
+struct CompareNodePtr{
+	bool operator()(const Node* lhs, const Node *rhs){
+		return lhs->f_cost > rhs->f_cost;
 	};
+};
+
+class Grid {
 
 	//min heap returns lowest cost Node 
 	std::priority_queue<Node*, std::vector<Node*>, CompareNodePtr> open_list; 
@@ -122,24 +121,26 @@ class Grid {
 	//quick Node lookups
 	std::unordered_map<const HexSpace*, Node> pathing_nodes;
 
-	std::optional<std::vector<Node>>& unit_move_range;
+	const std::optional<std::unordered_map<const HexSpace*, Node>>& unit_move_range;
 
-	std::vector<std::vector<HexSpace>> grid_space;
+	std::forward_list<HexSpace const*> ReconstructPath(const Node &node);
 
-	Grid(const int row, const int col, std::optional<std::vector<Node>> &mv_range);
+	public:
 
-	std::forward_list<const HexSpace*> ReconstructPath(const Node &node);
+		std::vector<std::vector<HexSpace>> grid_space;
 
-	void renderStructures(const SlotMap<Building> &buildings, const bool debug);
+		Grid(const int row, const int col, const std::optional<std::unordered_map<const HexSpace*, Node>> &mv_range);
 
-	void renderUnits(const SlotMap<Unit> &units, const bool debug);
+		void renderStructures(const SlotMap<Building> &buildings, const bool debug);
 
-	void renderGrid(std::vector<std::vector<HexSpace>> grid, const bool debug);
+		void renderUnits(const SlotMap<Unit> &units, const bool debug);
 
-	std::expected<std::forward_list<const HexSpace*>, PathingError> Astar(const HexSpace *const src_hex, const HexSpace * const dest_hex);
+		void renderGrid(const std::vector<std::vector<HexSpace>> &grid, const bool debug);
 
-	//dijkstras
-	std::expected<std::vector<Node>, PathingError> GetMoveRange(const HexSpace *const src_hex, const Unit *const unit_ptr);
+		std::expected<std::forward_list<const HexSpace*>, PathingError> Astar(const HexSpace *const src_hex, const HexSpace * const dest_hex);
+
+		//dijkstras
+		std::expected<std::unordered_map<const HexSpace*, Node>, PathingError> GetMoveRange(const HexSpace *const src_hex, const Unit *const unit_ptr);
 };
 
 #endif
