@@ -23,6 +23,10 @@ TARGET_INCLUDE_DIRECTORIES(main PRIVATE "./include")
 ADD_LIBRARY(grid STATIC "src/utils/grid.cpp")
 TARGET_INCLUDE_DIRECTORIES(grid PRIVATE "./include")
 
+# Grid library
+ADD_LIBRARY(animation STATIC "src/utils/animation.cpp")
+TARGET_INCLUDE_DIRECTORIES(animation PRIVATE "./include")
+
 # Slot Map/ Other Data Structures (MAY CHANGE DEPENDING ON IF WE NEED MORE)
 ADD_LIBRARY(slotmap STATIC "src/engine/ui.cpp")
 TARGET_INCLUDE_DIRECTORIES(slotmap PRIVATE "./include")
@@ -45,7 +49,6 @@ TARGET_LINK_LIBRARIES(entities PUBLIC grid)
 TARGET_LINK_LIBRARIES(ui PRIVATE raylib)
 TARGET_LINK_LIBRARIES(grid PUBLIC entities)
 TARGET_LINK_LIBRARIES(main PRIVATE grid engine ui)
-
 
 #Testing Suite
 IF(RTS_TEST)
