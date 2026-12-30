@@ -27,9 +27,13 @@ Unit::Unit(HexSpace *hex, UnitType type, int player_index) : current_hex(hex), t
 
 			atks_left = attacks;
 			mvs_left = move_speed;
+
+			break;
 		default:
 			attack_range = 1;
 			move_speed = 1;
+
+			break;
 	}
 }
 
