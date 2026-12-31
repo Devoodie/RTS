@@ -21,7 +21,7 @@ Unit::Unit(HexSpace *hex, UnitType type, int player_index) : current_hex(hex), t
 			hp = 100.0;
 			attacks = 1;
 			attack_range = 1;
-			move_speed = 4;
+			move_speed = 3;
 			cmbt_str = 10;
 			defense = 1;
 
